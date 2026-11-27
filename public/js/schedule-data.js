@@ -24,8 +24,10 @@ const ROUTES = {
     name: "Hanlan's Point",
     short: "Hanlan's",
     color: '#2e7d32',
-    yearRound: true,
+    yearRound: false,
     crossing: 10,
+    seasonStart: { month: 3, day: 15 },
+    seasonEnd:   { month: 9, day: 15 },
   },
   centre: {
     id: 'centre',
@@ -35,8 +37,8 @@ const ROUTES = {
     yearRound: false,
     crossing: 13,
     // 0-indexed months (4 = May, 9 = October)
-    seasonStart: { month: 4, day: 17 },
-    seasonEnd:   { month: 9, day: 14 },
+    seasonStart: { month: 3, day: 15 },
+    seasonEnd:   { month: 9, day: 15 },
   },
 };
 
