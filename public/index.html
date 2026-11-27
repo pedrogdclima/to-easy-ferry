@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ferry TO — Toronto Island Ferry</title>
+  <meta name="description" content="Toronto Island Ferry schedule, next departures, and ticket information">
+  <meta name="theme-color" content="#0d3b6e">
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ferry TO">
+  <link rel="apple-touch-icon" href="/icons/icon.svg">
+
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+  <div class="offline-banner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+    Offline — showing cached schedule
+  </div>
+
+  <header class="app-header">
+    <div class="header-brand">
+      <img src="/icons/icon.svg" alt="" class="header-icon" aria-hidden="true">
+      <h1>Ferry <span class="accent">TO</span></h1>
+    </div>
+    <time class="header-time" id="current-time" aria-live="polite" aria-atomic="true"></time>
+  </header>
+
+  <main class="app-main" id="app-main">
+
+    <!-- Next Departures Tab -->
+    <section class="tab-panel active" id="panel-next" role="tabpanel" aria-labelledby="tab-next">
+      <div class="panel-scroll">
+        <div class="direction-toggle" role="group" aria-label="Travel direction">
+          <button class="dir-btn active" data-direction="city">
+            city → Island
+          </button>
+          <button class="dir-btn" data-direction="island">
+            Island → city
+          </button>
+        </div>
+        <div id="next-departures-container" aria-live="polite" aria-atomic="false"></div>
+        <p class="schedule-note">
+          Times are approximate. Always verify at
+          <a href="https://www.toronto.ca/explore-enjoy/parks-recreation/toronto-island-park/toronto-island-ferry-service/" target="_blank" rel="noopener noreferrer">toronto.ca</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Schedule Tab -->
+    <section class="tab-panel" id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule">
+      <div class="panel-scroll">
+        <div class="route-selector" role="tablist" aria-label="Ferry route">
+          <button class="route-tab active" role="tab" data-route="ward" aria-selected="true">Ward's</button>
+          <button class="route-tab" role="tab" data-route="hanlan" aria-selected="false">Hanlan's</button>
+          <button class="route-tab" role="tab" data-route="centre" aria-selected="false">Centre</button>
+        </div>
+        <div class="controls-row">
+          <div class="day-selector" role="group" aria-label="Day type">
+            <button class="day-btn active" data-day="weekday">Weekday</button>
+            <button class="day-btn" data-day="weekend">Weekend</button>
+          </div>
+          <div class="sched-dir-selector" role="group" aria-label="Direction">
+            <button class="sched-dir-btn active" data-dir="city" title="city to Island">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+            <button class="sched-dir-btn" data-dir="island" title="Island to city">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="schedule-list-container"></div>
+      </div>
+    </section>
+
+    <!-- Info Tab -->
+    <section class="tab-panel" id="panel-info" role="tabpanel" aria-labelledby="tab-info">
+      <div class="panel-scroll">
+        <div id="alerts-container"></div>
+
+        <div class="info-card">
+          <h2 class="info-card-title">Fares <span class="info-card-year">(2024)</span></h2>
+          <table class="fare-table">
+            <thead>
+              <tr>
+                <th>Passenger</th>
+                <th>One-way</th>
+                <th>Round-trip</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Adult (15+)</td><td>$9.44</td><td>$18.88</td></tr>
+              <tr><td>Child (2–14)</td><td>$4.74</td><td>$9.48</td></tr>
+              <tr><td>Senior (65+)</td><td>$4.74</td><td>$9.48</td></tr>
+              <tr><td>Infant (0–1)</td><td class="free">Free</td><td class="free">Free</td></tr>
+              <tr>
+                <td>Family<br><small>2 adults + up to 4 children</small></td>
+                <td>$26.76</td><td>—</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="info-note">Cash and credit card accepted at the terminal ticket window.</p>
+        </div>
+
+        <div class="info-card">
+          <h2 class="info-card-title">Jack Layton Ferry Terminal</h2>
+          <div class="terminal-info">
+            <div class="info-row">
+              <span class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <div>
+                <strong>Address</strong><br>
+                9 Queens Quay W, Toronto, ON M5J 2H3
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </span>
+              <div>
+                <strong>TTC Access</strong><br>
+                510 Spadina or 509/514 streetcar → Rees St stop<br>
+                Walk south to the terminal
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <div>
+                <strong>Ticket Counter Hours</strong><br>
+                Opens 30 min before first departure<br>
+                Closes 15 min after last departure
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h2 class="info-card-title">Routes</h2>
+          <div class="routes-info">
+            <div class="route-info-item" style="--route-color: #1565c0">
+              <strong>Ward's Island</strong>
+              <p>Year-round service. Quiet residential island — peaceful waterfront walks and gardens.</p>
+              <p class="route-meta">~15 min crossing</p>
+            </div>
+            <div class="route-info-item" style="--route-color: #2e7d32">
+              <strong>Hanlan's Point</strong>
+              <p>Year-round service. Sandy beach and views of the Toronto Island Airport.</p>
+              <p class="route-meta">~10 min crossing</p>
+            </div>
+            <div class="route-info-item" style="--route-color: #e65100">
+              <strong>Centre Island</strong>
+              <p>Seasonal (late May – mid-Oct). Centreville Amusement Park, beaches, and bike rentals.</p>
+              <p class="route-meta">~13 min crossing</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-disclaimer">
+          <p>
+            This is an unofficial app. For the most current schedule and alerts, visit
+            <a href="https://www.toronto.ca/explore-enjoy/parks-recreation/toronto-island-park/toronto-island-ferry-service/" target="_blank" rel="noopener noreferrer">toronto.ca</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tab-nav" role="tablist" aria-label="App sections">
+    <button class="tab-btn active" id="tab-next" role="tab" data-panel="next" aria-selected="true" aria-controls="panel-next">
+      <span class="tab-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+      <span class="tab-label">Next</span>
+    </button>
+    <button class="tab-btn" id="tab-schedule" role="tab" data-panel="schedule" aria-selected="false" aria-controls="panel-schedule">
+      <span class="tab-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </span>
+      <span class="tab-label">Schedule</span>
+    </button>
+    <button class="tab-btn" id="tab-info" role="tab" data-panel="info" aria-selected="false" aria-controls="panel-info">
+      <span class="tab-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </span>
+      <span class="tab-label">Info</span>
+    </button>
+  </nav>
+
+  <script src="/js/schedule-data.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

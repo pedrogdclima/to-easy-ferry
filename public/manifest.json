@@ -1,0 +1,32 @@
+{
+  "name": "Ferry TO — Toronto Island Ferry",
+  "short_name": "Ferry TO",
+  "description": "Toronto Island Ferry schedule, next departures, and ticket information",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d3b6e",
+  "theme_color": "#0d3b6e",
+  "lang": "en-CA",
+  "categories": ["travel", "navigation"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

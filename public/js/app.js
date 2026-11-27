@@ -1,0 +1,302 @@
+(function () {
+  'use strict';
+
+  // ── State ──────────────────────────────────────────────────────────
+  const state = {
+    tab:         'next',
+    nextDir:     'city',
+    schedRoute:  'ward',
+    schedDay:    null, // set on init from actual day
+    schedDir:    'city',
+  };
+
+  // ── DOM ────────────────────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+  const timeEl          = $('current-time');
+  const nextContainer   = $('next-departures-container');
+  const schedContainer  = $('schedule-list-container');
+  const alertsContainer = $('alerts-container');
+
+  // ── Helpers ────────────────────────────────────────────────────────
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function parsetime(str) {
+    const [h, m] = str.split(':').map(Number);
+    return { h, m, total: h * 60 + m };
+  }
+
+  function fmt12(h, m) {
+    const p = h >= 12 ? 'PM' : 'AM';
+    return `${h % 12 || 12}:${pad(m)} ${p}`;
+  }
+
+  function fmtTimeStr(str) {
+    const { h, m } = parsetime(str);
+    return fmt12(h, m);
+  }
+
+  function dayType() {
+    const d = new Date().getDay();
+    return (d === 0 || d === 6) ? 'weekend' : 'weekday';
+  }
+
+  function inSeason(routeId) {
+    const r = ROUTES[routeId];
+    if (r.yearRound) return true;
+    const now   = new Date();
+    const year  = now.getFullYear();
+    const start = new Date(year, r.seasonStart.month, r.seasonStart.day);
+    const end   = new Date(year, r.seasonEnd.month,   r.seasonEnd.day, 23, 59);
+    return now >= start && now <= end;
+  }
+
+  function getCountdown(timeStr) {
+    const { h, m } = parsetime(timeStr);
+    const now    = new Date();
+    const target = new Date(now);
+    target.setHours(h, m, 0, 0);
+    const diffMs = target - now;
+    if (diffMs <= 0) return null;
+    const totalSec = Math.ceil(diffMs / 1000);
+    return {
+      h:        Math.floor(totalSec / 3600),
+      m:        Math.floor((totalSec % 3600) / 60),
+      s:        totalSec % 60,
+      totalSec,
+      totalMin: Math.floor(totalSec / 60),
+    };
+  }
+
+  function fmtCountdown(cd) {
+    if (!cd) return null;
+    if (cd.totalSec <= 30) return 'Boarding';
+    if (cd.h > 0)          return `${cd.h}h ${pad(cd.m)}m`;
+    if (cd.m > 0)          return `${cd.m}m ${pad(cd.s)}s`;
+    return `${cd.s} sec`;
+  }
+
+  function cdClass(cd) {
+    if (!cd || cd.totalSec <= 30) return 'board';
+    if (cd.totalMin <= 2)          return 'urgent';
+    if (cd.totalMin <= 10)         return 'soon';
+    return 'ok';
+  }
+
+  function nextDepartures(routeId, dir, dt, n) {
+    const times = SCHEDULE[routeId]?.[dt]?.[dir] ?? [];
+    const now   = new Date();
+    const nowM  = now.getHours() * 60 + now.getMinutes();
+    return times
+      .map(t => ({ str: t, ...parsetime(t) }))
+      .filter(t => t.total > nowM)
+      .slice(0, n);
+  }
+
+  // ── Next Tab ───────────────────────────────────────────────────────
+  function renderNext() {
+    const dt = dayType();
+    nextContainer.innerHTML = Object.values(ROUTES).map(route => {
+      const active  = inSeason(route.id);
+      const nexts   = active ? nextDepartures(route.id, state.nextDir, dt, 4) : [];
+      const badgeCls = !active ? 'seasonal' : nexts.length === 0 ? 'done' : 'open';
+      const badgeTxt = !active ? 'Off-season'
+                     : nexts.length === 0 ? 'Done today' : 'Open';
+
+      let body;
+      if (!active) {
+        const { seasonStart: ss, seasonEnd: se } = route;
+        body = `<p class="no-service-msg">Seasonal — runs ${MONTHS[ss.month]} – ${MONTHS[se.month]}.</p>`;
+      } else if (nexts.length === 0) {
+        body = `<p class="no-service-msg">No more departures today.</p>`;
+      } else {
+        const cd      = getCountdown(nexts[0].str);
+        const cdTxt   = fmtCountdown(cd) ?? 'Boarding';
+        const cdCls   = cdClass(cd);
+        const chips   = nexts.slice(1)
+          .map(n => `<span class="upcoming-chip">${fmtTimeStr(n.str)}</span>`)
+          .join('');
+        body = `
+          <div class="departure-main">
+            <span class="departure-countdown ${cdCls}" data-countdown="${route.id}">${cdTxt}</span>
+            <span class="departure-time">${fmtTimeStr(nexts[0].str)}</span>
+          </div>
+          <div class="upcoming-times">${chips}</div>`;
+      }
+
+      return `
+        <div class="route-card">
+          <div class="route-card-header">
+            <div class="route-card-name">
+              <div class="route-dot" style="background:${route.color}"></div>
+              ${route.name}
+            </div>
+            <span class="route-badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="route-card-body">${body}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function tickCountdowns() {
+    const dt = dayType();
+    Object.values(ROUTES).forEach(route => {
+      const el = nextContainer.querySelector(`[data-countdown="${route.id}"]`);
+      if (!el) return;
+      if (!inSeason(route.id)) return;
+
+      const nexts = nextDepartures(route.id, state.nextDir, dt, 1);
+      if (!nexts.length) { el.textContent = 'Done'; el.className = 'departure-countdown'; return; }
+
+      const cd  = getCountdown(nexts[0].str);
+      const txt = fmtCountdown(cd) ?? 'Boarding';
+      const cls = cdClass(cd);
+      if (el.textContent !== txt) el.textContent = txt;
+      el.className = `departure-countdown ${cls}`;
+    });
+  }
+
+  // ── Schedule Tab ───────────────────────────────────────────────────
+  function renderSchedule() {
+    const route  = ROUTES[state.schedRoute];
+    if (!inSeason(state.schedRoute)) {
+      const { seasonStart: ss, seasonEnd: se } = route;
+      schedContainer.innerHTML = `
+        <div class="seasonal-notice">
+          <strong>Service not available</strong>
+          ${route.name} ferry operates ${MONTHS[ss.month]} – ${MONTHS[se.month]}.
+        </div>`;
+      return;
+    }
+
+    const times  = SCHEDULE[state.schedRoute]?.[state.schedDay]?.[state.schedDir] ?? [];
+    const now    = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    let   nextIdx = -1;
+
+    if (!times.length) {
+      schedContainer.innerHTML = '<p class="empty-state">No times available for this selection.</p>';
+      return;
+    }
+
+    const items = times.map((t, i) => {
+      const { total } = parsetime(t);
+      const past      = total < nowMin;
+      const isNext    = !past && nextIdx === -1 && (nextIdx = i, true);
+      const cd        = isNext ? getCountdown(t) : null;
+      const nextLabel = isNext && cd
+        ? `<span class="s-next-label">Next · ${fmtCountdown(cd)}</span>`
+        : '';
+      return `
+        <div class="schedule-item ${past ? 'past' : ''} ${isNext ? 'is-next' : ''}" data-t="${t}">
+          <span class="s-num">${i + 1}</span>
+          <span class="s-time">${fmtTimeStr(t)}</span>
+          ${nextLabel}
+        </div>`;
+    }).join('');
+
+    schedContainer.innerHTML = `<div class="schedule-list">${items}</div>`;
+
+    setTimeout(() => {
+      const el = schedContainer.querySelector('.is-next');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+  }
+
+  // ── Alerts ─────────────────────────────────────────────────────────
+  function renderAlerts() {
+    if (!ALERTS?.length) { alertsContainer.innerHTML = ''; return; }
+    alertsContainer.innerHTML = ALERTS.map(a => `
+      <div class="alert ${a.type}">
+        <div class="alert-title">${a.title}</div>
+        <div>${a.message}</div>
+      </div>`).join('');
+  }
+
+  // ── Clock ──────────────────────────────────────────────────────────
+  function tickClock() {
+    const n = new Date();
+    timeEl.textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  }
+
+  // ── Tab nav ────────────────────────────────────────────────────────
+  function switchTab(id) {
+    state.tab = id;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const on = b.dataset.panel === id;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on);
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === `panel-${id}`);
+    });
+    if (id === 'schedule') renderSchedule();
+  }
+
+  // ── Event wiring ───────────────────────────────────────────────────
+  function wire() {
+    document.querySelectorAll('.tab-btn').forEach(b =>
+      b.addEventListener('click', () => switchTab(b.dataset.panel)));
+
+    document.querySelectorAll('.dir-btn').forEach(b =>
+      b.addEventListener('click', () => {
+        state.nextDir = b.dataset.direction;
+        document.querySelectorAll('.dir-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderNext();
+      }));
+
+    document.querySelectorAll('.route-tab').forEach(b =>
+      b.addEventListener('click', () => {
+        state.schedRoute = b.dataset.route;
+        document.querySelectorAll('.route-tab').forEach(x => {
+          x.classList.toggle('active', x === b);
+          x.setAttribute('aria-selected', x === b);
+        });
+        renderSchedule();
+      }));
+
+    document.querySelectorAll('.day-btn').forEach(b =>
+      b.addEventListener('click', () => {
+        state.schedDay = b.dataset.day;
+        document.querySelectorAll('.day-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderSchedule();
+      }));
+
+    document.querySelectorAll('.sched-dir-btn').forEach(b =>
+      b.addEventListener('click', () => {
+        state.schedDir = b.dataset.dir;
+        document.querySelectorAll('.sched-dir-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderSchedule();
+      }));
+
+    window.addEventListener('online',  () => document.body.classList.remove('is-offline'));
+    window.addEventListener('offline', () => document.body.classList.add('is-offline'));
+    if (!navigator.onLine) document.body.classList.add('is-offline');
+  }
+
+  // ── Service Worker ─────────────────────────────────────────────────
+  function registerSW() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }
+
+  // ── Init ───────────────────────────────────────────────────────────
+  function init() {
+    state.schedDay = dayType();
+
+    // Sync day-btn UI to actual day
+    document.querySelectorAll('.day-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.day === state.schedDay));
+
+    tickClock();
+    renderNext();
+    renderAlerts();
+    wire();
+    registerSW();
+
+    setInterval(tickClock, 10000);
+    setInterval(tickCountdowns, 1000);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
