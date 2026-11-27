@@ -3,11 +3,10 @@
 
   // ── State ──────────────────────────────────────────────────────────
   const state = {
-    tab:         'next',
-    nextDir:     'city',
-    schedRoute:  'ward',
-    schedDay:    null, // set on init from actual day
-    schedDir:    'city',
+    tab:        'next',
+    nextDir:    'city',
+    schedRoute: 'ward',
+    schedDir:   'city',
   };
 
   // ── DOM ────────────────────────────────────────────────────────────
@@ -33,11 +32,6 @@
   function fmtTimeStr(str) {
     const { h, m } = parsetime(str);
     return fmt12(h, m);
-  }
-
-  function dayType() {
-    const d = new Date().getDay();
-    return (d === 0 || d === 6) ? 'weekend' : 'weekday';
   }
 
   function inSeason(routeId) {
@@ -82,8 +76,8 @@
     return 'ok';
   }
 
-  function nextDepartures(routeId, dir, dt, n) {
-    const times = SCHEDULE[routeId]?.[dt]?.[dir] ?? [];
+  function nextDepartures(routeId, dir, n) {
+    const times = SCHEDULE[routeId]?.[dir] ?? [];
     const now   = new Date();
     const nowM  = now.getHours() * 60 + now.getMinutes();
     return times
@@ -94,10 +88,9 @@
 
   // ── Next Tab ───────────────────────────────────────────────────────
   function renderNext() {
-    const dt = dayType();
     nextContainer.innerHTML = Object.values(ROUTES).map(route => {
       const active  = inSeason(route.id);
-      const nexts   = active ? nextDepartures(route.id, state.nextDir, dt, 4) : [];
+      const nexts   = active ? nextDepartures(route.id, state.nextDir, 4) : [];
       const badgeCls = !active ? 'seasonal' : nexts.length === 0 ? 'done' : 'open';
       const badgeTxt = !active ? 'Off-season'
                      : nexts.length === 0 ? 'Done today' : 'Open';
@@ -138,13 +131,12 @@
   }
 
   function tickCountdowns() {
-    const dt = dayType();
     Object.values(ROUTES).forEach(route => {
       const el = nextContainer.querySelector(`[data-countdown="${route.id}"]`);
       if (!el) return;
       if (!inSeason(route.id)) return;
 
-      const nexts = nextDepartures(route.id, state.nextDir, dt, 1);
+      const nexts = nextDepartures(route.id, state.nextDir, 1);
       if (!nexts.length) { el.textContent = 'Done'; el.className = 'departure-countdown'; return; }
 
       const cd  = getCountdown(nexts[0].str);
@@ -168,7 +160,7 @@
       return;
     }
 
-    const times  = SCHEDULE[state.schedRoute]?.[state.schedDay]?.[state.schedDir] ?? [];
+    const times  = SCHEDULE[state.schedRoute]?.[state.schedDir] ?? [];
     const now    = new Date();
     const nowMin = now.getHours() * 60 + now.getMinutes();
     let   nextIdx = -1;
@@ -254,13 +246,6 @@
         renderSchedule();
       }));
 
-    document.querySelectorAll('.day-btn').forEach(b =>
-      b.addEventListener('click', () => {
-        state.schedDay = b.dataset.day;
-        document.querySelectorAll('.day-btn').forEach(x => x.classList.toggle('active', x === b));
-        renderSchedule();
-      }));
-
     document.querySelectorAll('.sched-dir-btn').forEach(b =>
       b.addEventListener('click', () => {
         state.schedDir = b.dataset.dir;
@@ -282,12 +267,6 @@
 
   // ── Init ───────────────────────────────────────────────────────────
   function init() {
-    state.schedDay = dayType();
-
-    // Sync day-btn UI to actual day
-    document.querySelectorAll('.day-btn').forEach(b =>
-      b.classList.toggle('active', b.dataset.day === state.schedDay));
-
     tickClock();
     renderNext();
     renderAlerts();

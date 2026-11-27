@@ -292,60 +292,31 @@ body.is-offline .offline-banner { display: flex; }
 .route-tab[data-route="hanlan"].active { border-color: var(--color-hanlan); background: var(--color-hanlan); color: #fff; }
 .route-tab[data-route="centre"].active { border-color: var(--color-centre); background: var(--color-centre); color: #fff; }
 
-.controls-row {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-  align-items: stretch;
-}
-
-.day-selector {
-  flex: 1;
-  display: flex;
-  background: var(--card);
-  border-radius: var(--radius-sm);
-  padding: 3px;
-  box-shadow: var(--shadow);
-}
-
-.day-btn {
-  flex: 1;
-  padding: 0.45rem;
-  border: none;
-  background: transparent;
-  border-radius: calc(var(--radius-sm) - 3px);
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.day-btn.active {
-  background: var(--primary);
-  color: #fff;
-}
-
 .sched-dir-selector {
   display: flex;
   background: var(--card);
-  border-radius: var(--radius-sm);
-  padding: 3px;
+  border-radius: var(--radius);
+  padding: 4px;
   box-shadow: var(--shadow);
   gap: 2px;
+  margin-bottom: 0.75rem;
 }
 
 .sched-dir-btn {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
   border: none;
   background: transparent;
-  border-radius: calc(var(--radius-sm) - 3px);
+  border-radius: calc(var(--radius) - 4px);
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all 0.18s;
 }
 
 .sched-dir-btn svg { width: 16px; height: 16px; }

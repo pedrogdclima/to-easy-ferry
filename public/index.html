@@ -60,19 +60,13 @@
           <button class="route-tab" role="tab" data-route="hanlan" aria-selected="false">Hanlan's</button>
           <button class="route-tab" role="tab" data-route="centre" aria-selected="false">Centre</button>
         </div>
-        <div class="controls-row">
-          <div class="day-selector" role="group" aria-label="Day type">
-            <button class="day-btn active" data-day="weekday">Weekday</button>
-            <button class="day-btn" data-day="weekend">Weekend</button>
-          </div>
-          <div class="sched-dir-selector" role="group" aria-label="Direction">
-            <button class="sched-dir-btn active" data-dir="city" title="city to Island">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </button>
-            <button class="sched-dir-btn" data-dir="island" title="Island to city">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-            </button>
-          </div>
+        <div class="sched-dir-selector" role="group" aria-label="Direction">
+          <button class="sched-dir-btn active" data-dir="city" title="City to Island">
+            City → Island
+          </button>
+          <button class="sched-dir-btn" data-dir="island" title="Island to City">
+            Island → City
+          </button>
         </div>
         <div id="schedule-list-container"></div>
       </div>
