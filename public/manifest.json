@@ -1,7 +1,7 @@
 {
-  "name": "Ferry TO — Toronto Island Ferry",
-  "short_name": "Ferry TO",
-  "description": "Toronto Island Ferry schedule, next departures, and ticket information",
+  "name": "TO Easy Ferry",
+  "short_name": "TO Easy Ferry",
+  "description": "Unofficial Toronto Island Ferry App providing schedule, next departures, and ticket information",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

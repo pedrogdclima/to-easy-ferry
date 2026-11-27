@@ -1,4 +1,4 @@
-const CACHE = 'ferry-to-v2';
+const CACHE = 'to-easy-ferry-v2';
 const ASSETS = [
   '/',
   '/index.html',

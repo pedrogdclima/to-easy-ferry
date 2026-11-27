@@ -6,5 +6,5 @@ const PORT = process.env.PORT || 3030;
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.listen(PORT, () => {
-  console.log(`Ferry TO → http://localhost:${PORT}`);
+  console.log(`TO Easy Ferry → http://localhost:${PORT}`);
 });
