@@ -195,13 +195,23 @@
   }
 
   // ── Alerts ─────────────────────────────────────────────────────────
-  function renderAlerts() {
-    if (!ALERTS?.length) { alertsContainer.innerHTML = ''; return; }
-    alertsContainer.innerHTML = ALERTS.map(a => `
+  function renderAlerts(alerts) {
+    if (!alerts?.length) { alertsContainer.innerHTML = ''; return; }
+    alertsContainer.innerHTML = alerts.map(a => `
       <div class="alert ${a.type}">
         <div class="alert-title">${a.title}</div>
         <div>${a.message}</div>
       </div>`).join('');
+  }
+
+  async function fetchAlerts() {
+    try {
+      const res = await fetch('/api/alerts');
+      if (!res.ok) return;
+      renderAlerts(await res.json());
+    } catch {
+      // Offline or server error — show no alerts
+    }
   }
 
   // ── Clock ──────────────────────────────────────────────────────────
@@ -269,7 +279,7 @@
   function init() {
     tickClock();
     renderNext();
-    renderAlerts();
+    fetchAlerts();
     wire();
     registerSW();
 

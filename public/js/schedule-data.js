@@ -97,16 +97,3 @@ const SCHEDULE = {
     ],
   },
 };
-
-/**
- * Active service alerts. Populate when there are disruptions.
- * type: 'info' | 'warning' | 'danger'
- */
-const ALERTS = [
-  // Example:
-  // {
-  //   type: 'warning',
-  //   title: 'Reduced Service — Centre Island',
-  //   message: 'Due to high winds, Centre Island ferry is running on a reduced schedule until further notice.',
-  // },
-];
