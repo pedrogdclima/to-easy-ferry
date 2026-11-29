@@ -5,7 +5,7 @@
  * Always verify current times at:
  * https://www.toronto.ca/explore-enjoy/parks-recreation/toronto-island-park/toronto-island-ferry-service/
  *
- * Last updated: 2024
+ * Last updated: 2026
  */
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
