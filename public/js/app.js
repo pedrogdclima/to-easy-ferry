@@ -2,6 +2,8 @@
   'use strict';
 
   // ── State ──────────────────────────────────────────────────────────
+  let deferredInstallPrompt = null;
+
   const state = {
     tab:        'next',
     nextDir:    'city',
@@ -214,6 +216,34 @@
     }
   }
 
+  // ── Install prompt ─────────────────────────────────────────────────
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches
+        || window.navigator.standalone === true;
+  }
+
+  function updateInstallBtn() {
+    const btn   = document.getElementById('install-btn');
+    const label = document.getElementById('install-btn-label');
+    if (!btn) return;
+    if (isStandalone()) {
+      btn.disabled      = true;
+      label.textContent = 'Already Installed';
+    } else {
+      btn.disabled = !deferredInstallPrompt;
+    }
+  }
+
+  async function handleInstall() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      deferredInstallPrompt = null;
+      updateInstallBtn();
+    }
+  }
+
   // ── Clock ──────────────────────────────────────────────────────────
   function tickClock() {
     const n = new Date();
@@ -266,6 +296,17 @@
     window.addEventListener('online',  () => document.body.classList.remove('is-offline'));
     window.addEventListener('offline', () => document.body.classList.add('is-offline'));
     if (!navigator.onLine) document.body.classList.add('is-offline');
+
+    document.getElementById('install-btn')?.addEventListener('click', handleInstall);
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallBtn();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallBtn();
+    });
   }
 
   // ── Service Worker ─────────────────────────────────────────────────
@@ -280,6 +321,7 @@
     tickClock();
     renderNext();
     fetchAlerts();
+    updateInstallBtn();
     wire();
     registerSW();
 
