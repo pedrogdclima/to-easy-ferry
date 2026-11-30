@@ -68,7 +68,7 @@
     if (cd.totalSec <= 30) return 'Boarding';
     if (cd.h > 0)          return `${cd.h}h ${pad(cd.m)}m`;
     if (cd.m > 0)          return `${cd.m}m ${pad(cd.s)}s`;
-    return `${cd.s} sec`;
+    return `${cd.s} s`;
   }
 
   function cdClass(cd) {
@@ -132,7 +132,7 @@
     }).join('');
   }
 
-  function tickCountdowns() {
+  function tickNextCountdowns() {
     Object.values(ROUTES).forEach(route => {
       const el = nextContainer.querySelector(`[data-countdown="${route.id}"]`);
       if (!el) return;
@@ -194,6 +194,24 @@
       const el = schedContainer.querySelector('.is-next');
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 80);
+  }
+
+  function tickScheduleCountdowns() {
+    const el = document.querySelector('.is-next');
+    if (el === null) return;
+
+    const now    = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const t = el.dataset.t;
+    const { total } = parsetime(t);
+    const past      = total < nowMin;
+
+    const cd = past ? null : getCountdown(t);
+
+    const nextLabel = document.createElement('span');
+    nextLabel.className = 's-next-label';
+    nextLabel.textContent = past ? 'Departed' : `Next · ${fmtCountdown(cd)}`;
+    el.lastElementChild.replaceWith(nextLabel);
   }
 
   // ── Alerts ─────────────────────────────────────────────────────────
@@ -326,7 +344,8 @@
     registerSW();
 
     setInterval(tickClock, 10000);
-    setInterval(tickCountdowns, 1000);
+    setInterval(tickNextCountdowns, 1000);
+    setInterval(tickScheduleCountdowns, 1000);
   }
 
   document.addEventListener('DOMContentLoaded', init);
