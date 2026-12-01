@@ -345,6 +345,7 @@
 
     setInterval(tickClock, 10000);
     setInterval(tickNextCountdowns, 1000);
+    setInterval(fetchAlerts, 60000);
     setInterval(tickScheduleCountdowns, 1000);
   }
 
