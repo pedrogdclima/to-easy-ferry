@@ -252,10 +252,10 @@
             <td>${esc(a.message)}</td>
             <td>${fmtDate(a.expiresAt)}</td>
             <td>${fmtDate(a.receivedAt)}</td>
-            <td class="actions">
+            <td><div class="actions">
               <button onclick="startEdit('${a.id}')">Edit</button>
               <button class="del" onclick="deleteAlert('${a.id}')">Delete</button>
-            </td>
+            </div></td>
           </tr>`;
       }).join('');
     }
@@ -276,10 +276,10 @@
         <td><textarea id="e-msg-${id}" maxlength="200">${esc(a.message)}</textarea></td>
         <td><input id="e-exp-${id}" type="datetime-local" value="${toDatetimeLocal(a.expiresAt)}"></td>
         <td>${fmtDate(a.receivedAt)}</td>
-        <td class="actions">
+        <td><div class="actions">
           <button class="save" onclick="saveEdit('${id}')">Save</button>
           <button onclick="renderTable()">Cancel</button>
-        </td>`;
+        </div></td>`;
     }
 
     async function saveEdit(id) {
