@@ -25,12 +25,17 @@ An unofficial Progressive Web App for Toronto Island Ferry users. Check the sche
 
 ```
 to-easy-ferry/
-├── app.js                  # Express server — API routes, webhook handler
+├── app.js                  # Express server — API routes, webhook handler, admin routes
 ├── lib/
 │   ├── alerts-store.js     # Read/write alerts.json, filter expired entries
-│   └── email-parser.js     # Claude API call — extracts structured alert data from email
+│   ├── email-parser.js     # Claude API call — extracts structured alert data from email
+│   └── admin-auth.js       # Passcode auth middleware and cookie utilities
 ├── data/
 │   └── alerts.json         # Persisted alerts (gitignored, created on first write)
+├── views/
+│   └── admin/
+│       ├── index.html      # Admin dashboard — view, add, edit, delete alerts
+│       └── login.html      # Passcode login form
 ├── public/
 │   ├── index.html
 │   ├── css/styles.css
@@ -51,6 +56,20 @@ to-easy-ferry/
 4. The server calls the Claude API to extract structured data (`type`, `title`, `message`, `expiresAt`) from the raw email body
 5. The alert is saved to `data/alerts.json` and served via `GET /api/alerts`
 6. The frontend polls `/api/alerts` every 60 seconds and updates the display without a page reload
+
+## Admin page
+
+A minimal dashboard at `/admin` for managing alerts manually — useful for correcting Claude's output, adding alerts proactively, or removing stale ones.
+
+- View all alerts in `alerts.json`, including expired ones
+- Add, edit, and delete alerts
+- Protected by a passcode stored in `ADMIN_PASSCODE`; not linked from the public app
+
+The admin page and its API routes (`/api/admin/*`) are excluded from the service worker cache and always require a live server connection.
+
+**To access:** visit `http://your-server/admin` and enter the passcode set in `.env`.
+
+Authentication uses a stateless HMAC cookie derived from `ADMIN_PASSCODE`. Changing the passcode and restarting the server invalidates all existing sessions.
 
 ## Getting started
 
@@ -78,6 +97,7 @@ Fill in `.env`:
 ```ini
 ANTHROPIC_API_KEY=sk-ant-...
 RESEND_WEBHOOK_SECRET=whsec_...   # from Resend → Webhooks → Signing secret
+ADMIN_PASSCODE=choose-a-strong-passcode
 PORT=3030                          # optional, defaults to 3030
 ```
 
@@ -90,7 +110,8 @@ npm start          # production
 npm run dev        # development (auto-restarts on file changes)
 ```
 
-Open [http://localhost:3030](http://localhost:3030).
+Open [http://localhost:3030](http://localhost:3030).  
+Admin dashboard: [http://localhost:3030/admin](http://localhost:3030/admin).
 
 ### Inject a test alert (dev only)
 
