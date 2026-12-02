@@ -547,18 +547,58 @@ body.is-offline .offline-banner { display: flex; }
   line-height: 1.5;
 }
 
-/* ===== Alerts ===== */
-.alert {
-  padding: 0.8rem 1rem;
-  font-size: 0.88rem;
-  line-height: 1.5;
+/* ===== Alerts Tab ===== */
+.alert-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  border-left: 4px solid transparent;
 }
 
-.alert.warning { background: #fef3c7; border-left: 4px solid #f59e0b; color: #78350f; }
-.alert.info    { background: #dbeafe; border-left: 4px solid #3b82f6; color: #1e3a8a; }
-.alert.danger  { background: #fee2e2; border-left: 4px solid #ef4444; color: #7f1d1d; }
+.alert-card.warning { border-left-color: #f59e0b; }
+.alert-card.info    { border-left-color: #3b82f6; }
+.alert-card.danger  { border-left-color: #ef4444; }
 
-.alert-title { font-weight: 700; margin-bottom: 0.2rem; }
+.alert-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem 0;
+}
+
+.alert-type-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+
+.alert-card.warning .alert-type-badge { background: #fef3c7; color: #92400e; }
+.alert-card.info    .alert-type-badge { background: #dbeafe; color: #1e3a8a; }
+.alert-card.danger  .alert-type-badge { background: #fee2e2; color: #991b1b; }
+
+.alert-time {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.alert-card-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.4rem 1rem 0.15rem;
+  color: var(--text);
+}
+
+.alert-card-msg {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  padding: 0 1rem 0.75rem;
+  color: var(--text-muted);
+}
 
 /* ===== Schedule Note ===== */
 .schedule-note {
@@ -614,9 +654,29 @@ body.is-offline .offline-banner { display: flex; }
 .tab-btn.active { color: var(--primary); }
 .tab-btn.active::after { transform: translateX(-50%) scaleX(1); }
 
-.tab-icon { display: block; }
+.tab-icon { display: block; position: relative; }
 .tab-icon svg { width: 1.3rem; height: 1.3rem; display: block; }
 .tab-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2px; }
+
+.tab-badge {
+  position: absolute;
+  top: -3px;
+  right: -6px;
+  min-width: 15px;
+  height: 15px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 700;
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  line-height: 1;
+}
+
+.tab-badge[hidden] { display: none; }
 
 /* ===== No-schedule empty state ===== */
 .empty-state {

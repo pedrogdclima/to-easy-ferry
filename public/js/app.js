@@ -13,10 +13,10 @@
 
   // ── DOM ────────────────────────────────────────────────────────────
   const $ = id => document.getElementById(id);
-  const timeEl          = $('current-time');
-  const nextContainer   = $('next-departures-container');
-  const schedContainer  = $('schedule-list-container');
-  const alertsContainer = $('alerts-container');
+  const timeEl              = $('current-time');
+  const nextContainer       = $('next-departures-container');
+  const schedContainer      = $('schedule-list-container');
+  const alertsListContainer = $('alerts-list-container');
 
   // ── Helpers ────────────────────────────────────────────────────────
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -215,12 +215,40 @@
   }
 
   // ── Alerts ─────────────────────────────────────────────────────────
+  function fmtAlertTime(isoStr) {
+    if (!isoStr) return '';
+    const d      = new Date(isoStr);
+    const diffMs = Date.now() - d;
+    const diffM  = Math.floor(diffMs / 60000);
+    if (diffM < 1)  return 'Just now';
+    if (diffM < 60) return `${diffM}m ago`;
+    const diffH = Math.floor(diffM / 60);
+    if (diffH < 24) return `${diffH}h ago`;
+    return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+  }
+
   function renderAlerts(alerts) {
-    if (!alerts?.length) { alertsContainer.innerHTML = ''; return; }
-    alertsContainer.innerHTML = alerts.map(a => `
-      <div class="alert ${a.type}">
-        <div class="alert-title">${a.title}</div>
-        <div>${a.message}</div>
+    const list = alerts ?? [];
+
+    const badge = $('alerts-badge');
+    if (badge) {
+      badge.hidden      = list.length === 0;
+      badge.textContent = list.length > 9 ? '9+' : String(list.length);
+    }
+
+    if (!alertsListContainer) return;
+    if (!list.length) {
+      alertsListContainer.innerHTML = '<p class="empty-state">No active alerts.</p>';
+      return;
+    }
+    alertsListContainer.innerHTML = list.map(a => `
+      <div class="alert-card ${a.type}">
+        <div class="alert-card-header">
+          <span class="alert-type-badge">${a.type}</span>
+          <span class="alert-time">${fmtAlertTime(a.receivedAt)}</span>
+        </div>
+        <div class="alert-card-title">${a.title}</div>
+        <div class="alert-card-msg">${a.message}</div>
       </div>`).join('');
   }
 
@@ -230,7 +258,7 @@
       if (!res.ok) return;
       renderAlerts(await res.json());
     } catch {
-      // Offline or server error — show no alerts
+      // Offline or server error — keep existing list
     }
   }
 
