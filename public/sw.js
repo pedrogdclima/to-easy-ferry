@@ -26,6 +26,7 @@ self.addEventListener('activate', e => {
 // Network-first: always try network, update cache, fall back to cache when offline.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).pathname.startsWith('/admin')) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {

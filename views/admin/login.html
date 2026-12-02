@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TO Easy Ferry — Admin Login</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #eef2f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.1);
+      width: 100%;
+      max-width: 340px;
+    }
+    h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0d3b6e;
+      margin-bottom: 1.5rem;
+    }
+    .error {
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: .82rem;
+      padding: .5rem .75rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: .35rem;
+    }
+    input[type="password"] {
+      width: 100%;
+      padding: .6rem .8rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .15s;
+    }
+    input[type="password"]:focus { border-color: #1565c0; }
+    button {
+      width: 100%;
+      margin-top: 1rem;
+      padding: .7rem;
+      background: #0d3b6e;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    button:hover { background: #1565c0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>TO Easy Ferry &mdash; Admin</h1>
+    <div id="error" class="error">Incorrect passcode.</div>
+    <form method="POST" action="/admin/login">
+      <label for="passcode">Passcode</label>
+      <input type="password" id="passcode" name="passcode" autofocus autocomplete="current-password">
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+  <script>
+    if (new URLSearchParams(location.search).get('error')) {
+      document.getElementById('error').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

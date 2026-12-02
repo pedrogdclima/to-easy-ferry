@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TO Easy Ferry — Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #eef2f7; color: #1a2733; }
+
+    header {
+      background: #0d3b6e;
+      color: #fff;
+      padding: .75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 1rem; font-weight: 700; }
+    header a { color: #94a3b8; font-size: .82rem; text-decoration: none; }
+    header a:hover { color: #fff; }
+
+    main { max-width: 1100px; margin: 1.5rem auto; padding: 0 1.25rem 2rem; }
+
+    section {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.07);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 {
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: #64748b;
+      margin-bottom: 1rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    th {
+      text-align: left;
+      padding: .5rem .75rem;
+      background: #f8fafc;
+      border-bottom: 2px solid #e2e8f0;
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    td { padding: .6rem .75rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr.expired td { opacity: .4; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 100px;
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge.warning { background: #fef3c7; color: #92400e; }
+    .badge.info    { background: #dbeafe; color: #1e3a8a; }
+    .badge.danger  { background: #fee2e2; color: #7f1d1d; }
+
+    .actions { display: flex; gap: .4rem; white-space: nowrap; }
+    button {
+      padding: .3rem .65rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      font-size: .78rem;
+      font-family: inherit;
+      cursor: pointer;
+      background: #fff;
+      color: #334155;
+      transition: background .12s;
+    }
+    button:hover { background: #f1f5f9; }
+    button.del   { border-color: #fca5a5; color: #dc2626; }
+    button.del:hover { background: #fee2e2; }
+    button.save  { background: #16a34a; color: #fff; border-color: #16a34a; }
+    button.save:hover { background: #15803d; }
+    button.add   { background: #0d3b6e; color: #fff; border-color: #0d3b6e; }
+    button.add:hover { background: #1565c0; }
+
+    td input[type="text"],
+    td input[type="datetime-local"],
+    td select,
+    td textarea {
+      width: 100%;
+      padding: .3rem .5rem;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      font-size: .82rem;
+      font-family: inherit;
+    }
+    td textarea { resize: vertical; min-height: 56px; }
+
+    /* Add form */
+    .add-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr 2fr 180px auto;
+      gap: .75rem;
+      align-items: end;
+    }
+    @media (max-width: 700px) {
+      .add-grid { grid-template-columns: 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: .75rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: .3rem;
+    }
+    .field input,
+    .field select {
+      width: 100%;
+      padding: .45rem .65rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: .88rem;
+      font-family: inherit;
+    }
+    .field input:focus,
+    .field select:focus { outline: none; border-color: #1565c0; }
+
+    #status {
+      margin-top: .75rem;
+      font-size: .82rem;
+      padding: .4rem .75rem;
+      border-radius: 6px;
+      display: none;
+    }
+    #status.ok  { background: #dcfce7; color: #166534; display: block; }
+    #status.err { background: #fee2e2; color: #991b1b; display: block; }
+
+    .empty { text-align: center; color: #94a3b8; padding: 2.5rem 1rem; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TO Easy Ferry &mdash; Admin</h1>
+    <a href="/admin/logout">Sign out</a>
+  </header>
+
+  <main>
+    <section>
+      <h2>All Alerts</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Title</th>
+              <th>Message</th>
+              <th>Expires</th>
+              <th>Received</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="alerts-tbody">
+            <tr><td colspan="6" class="empty">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Add Alert</h2>
+      <div class="add-grid">
+        <div class="field">
+          <label for="new-type">Type</label>
+          <select id="new-type">
+            <option value="warning">Warning</option>
+            <option value="info">Info</option>
+            <option value="danger">Danger</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="new-title">Title</label>
+          <input id="new-title" type="text" placeholder="Short title…" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="new-message">Message</label>
+          <input id="new-message" type="text" placeholder="Details…" maxlength="200">
+        </div>
+        <div class="field">
+          <label for="new-expires">Expires (optional)</label>
+          <input id="new-expires" type="datetime-local">
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="add" onclick="addAlert()">Add alert</button>
+        </div>
+      </div>
+      <div id="status"></div>
+    </section>
+  </main>
+
+  <script>
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '&mdash;';
+      return new Date(iso).toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function toDatetimeLocal(iso) {
+      if (!iso) return '';
+      return iso.slice(0, 16);
+    }
+
+    function fromDatetimeLocal(val) {
+      if (!val) return null;
+      return new Date(val).toISOString();
+    }
+
+    let alertsData = [];
+
+    async function loadAlerts() {
+      const res = await fetch('/api/admin/alerts');
+      if (!res.ok) return;
+      alertsData = await res.json();
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('alerts-tbody');
+      if (!alertsData.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">No alerts yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = alertsData.map(a => {
+        const expired = a.expiresAt && new Date(a.expiresAt) < new Date();
+        return `
+          <tr id="row-${a.id}"${expired ? ' class="expired"' : ''}>
+            <td><span class="badge ${a.type}">${a.type}</span></td>
+            <td>${esc(a.title)}</td>
+            <td>${esc(a.message)}</td>
+            <td>${fmtDate(a.expiresAt)}</td>
+            <td>${fmtDate(a.receivedAt)}</td>
+            <td class="actions">
+              <button onclick="startEdit('${a.id}')">Edit</button>
+              <button class="del" onclick="deleteAlert('${a.id}')">Delete</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function startEdit(id) {
+      const a = alertsData.find(x => x.id === id);
+      if (!a) return;
+      const row = document.getElementById(`row-${a.id}`);
+      row.innerHTML = `
+        <td>
+          <select id="e-type-${id}">
+            <option value="warning"${a.type==='warning'?' selected':''}>Warning</option>
+            <option value="info"${a.type==='info'?' selected':''}>Info</option>
+            <option value="danger"${a.type==='danger'?' selected':''}>Danger</option>
+          </select>
+        </td>
+        <td><input id="e-title-${id}" type="text" maxlength="60" value="${esc(a.title)}"></td>
+        <td><textarea id="e-msg-${id}" maxlength="200">${esc(a.message)}</textarea></td>
+        <td><input id="e-exp-${id}" type="datetime-local" value="${toDatetimeLocal(a.expiresAt)}"></td>
+        <td>${fmtDate(a.receivedAt)}</td>
+        <td class="actions">
+          <button class="save" onclick="saveEdit('${id}')">Save</button>
+          <button onclick="renderTable()">Cancel</button>
+        </td>`;
+    }
+
+    async function saveEdit(id) {
+      const type      = document.getElementById(`e-type-${id}`).value;
+      const title     = document.getElementById(`e-title-${id}`).value.trim();
+      const message   = document.getElementById(`e-msg-${id}`).value.trim();
+      const expiresAt = fromDatetimeLocal(document.getElementById(`e-exp-${id}`).value);
+
+      if (!title || !message) return showStatus('Title and message are required.', false);
+      if (title.length > 60)   return showStatus('Title must be 60 characters or fewer.', false);
+      if (message.length > 200) return showStatus('Message must be 200 characters or fewer.', false);
+
+      const res = await fetch(`/api/admin/alerts/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, title, message, expiresAt }),
+      });
+      if (res.ok) { await loadAlerts(); showStatus('Alert updated.', true); }
+      else        { showStatus('Update failed.', false); }
+    }
+
+    async function deleteAlert(id) {
+      if (!confirm('Delete this alert?')) return;
+      const res = await fetch(`/api/admin/alerts/${id}`, { method: 'DELETE' });
+      if (res.ok) { await loadAlerts(); showStatus('Alert deleted.', true); }
+      else        { showStatus('Delete failed.', false); }
+    }
+
+    async function addAlert() {
+      const type      = document.getElementById('new-type').value;
+      const title     = document.getElementById('new-title').value.trim();
+      const message   = document.getElementById('new-message').value.trim();
+      const expiresAt = fromDatetimeLocal(document.getElementById('new-expires').value);
+
+      if (!title || !message) return showStatus('Title and message are required.', false);
+      if (title.length > 60)   return showStatus('Title must be 60 characters or fewer.', false);
+      if (message.length > 200) return showStatus('Message must be 200 characters or fewer.', false);
+
+      const res = await fetch('/api/admin/alerts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, title, message, expiresAt }),
+      });
+      if (res.ok) {
+        document.getElementById('new-title').value   = '';
+        document.getElementById('new-message').value = '';
+        document.getElementById('new-expires').value = '';
+        await loadAlerts();
+        showStatus('Alert added.', true);
+      } else {
+        showStatus('Failed to add alert.', false);
+      }
+    }
+
+    function showStatus(msg, ok) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className   = ok ? 'ok' : 'err';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.className = ''; }, 3000);
+    }
+
+    loadAlerts();
+  </script>
+</body>
+</html>
