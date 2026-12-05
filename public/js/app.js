@@ -3,6 +3,7 @@
 
   // ── State ──────────────────────────────────────────────────────────
   let deferredInstallPrompt = null;
+  let cachedAlerts = [];
 
   const state = {
     tab:        'next',
@@ -227,21 +228,27 @@
     return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
   }
 
-  function renderAlerts(alerts) {
-    const list = alerts ?? [];
-
+  function updateAlertBadge(list) {
     const badge = $('alerts-badge');
-    if (badge) {
-      badge.hidden      = list.length === 0;
-      badge.textContent = list.length > 9 ? '9+' : String(list.length);
-    }
+    if (!badge) return;
+    if (!list.length) { badge.hidden = true; return; }
+    const lastSeen  = Number(localStorage.getItem('alerts-last-seen') ?? 0);
+    const hasUnseen = list.some(a => new Date(a.receivedAt).getTime() > lastSeen);
+    badge.hidden      = false;
+    badge.textContent = list.length > 9 ? '9+' : String(list.length);
+    badge.classList.toggle('seen', !hasUnseen);
+  }
+
+  function renderAlerts(alerts) {
+    cachedAlerts = alerts ?? [];
+    updateAlertBadge(cachedAlerts);
 
     if (!alertsListContainer) return;
-    if (!list.length) {
+    if (!cachedAlerts.length) {
       alertsListContainer.innerHTML = '<p class="empty-state">No active alerts.</p>';
       return;
     }
-    alertsListContainer.innerHTML = list.map(a => `
+    alertsListContainer.innerHTML = cachedAlerts.map(a => `
       <div class="alert-card ${a.type}">
         <div class="alert-card-header">
           <span class="alert-type-badge">${a.type}</span>
@@ -256,6 +263,9 @@
     try {
       const res = await fetch('/api/alerts');
       if (!res.ok) return;
+      if (state.tab === 'alerts') {
+        localStorage.setItem('alerts-last-seen', String(Date.now()));
+      }
       renderAlerts(await res.json());
     } catch {
       // Offline or server error — keep existing list
@@ -308,6 +318,10 @@
       p.classList.toggle('active', p.id === `panel-${id}`);
     });
     if (id === 'schedule') renderSchedule();
+    if (id === 'alerts') {
+      localStorage.setItem('alerts-last-seen', String(Date.now()));
+      updateAlertBadge(cachedAlerts);
+    }
   }
 
   // ── Event wiring ───────────────────────────────────────────────────
