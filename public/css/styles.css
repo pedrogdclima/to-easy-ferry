@@ -676,7 +676,7 @@ body.is-offline .offline-banner { display: flex; }
   line-height: 1;
 }
 
-.tab-badge.seen { background: #f59e0b; color: #1a2733; }
+.tab-badge.seen { background: var(--text-muted); color: #fff; }
 
 .tab-badge[hidden] { display: none; }
 
