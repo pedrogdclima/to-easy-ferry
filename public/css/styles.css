@@ -68,17 +68,42 @@ body.is-offline .offline-banner { display: flex; }
 /* ===== Header ===== */
 .app-header {
   flex-shrink: 0;
-  height: var(--header-h);
   background: var(--primary);
   color: #fff;
-  padding: 0 1rem;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   position: relative;
   z-index: 10;
 }
+
+.header-main {
+  height: var(--header-h);
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.alert-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: #d97706;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 1rem;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  width: 100%;
+  letter-spacing: 0.1px;
+}
+
+.alert-banner svg { width: 13px; height: 13px; flex-shrink: 0; }
+.alert-banner[hidden] { display: none; }
 
 .header-brand {
   display: flex;

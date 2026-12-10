@@ -24,11 +24,17 @@
   </div>
 
   <header class="app-header">
-    <div class="header-brand">
-      <img src="/icons/icon.svg" alt="" class="header-icon" aria-hidden="true">
-      <h1>TO<span class="accent">Easy</span>Ferry</h1>
+    <div class="header-main">
+      <div class="header-brand">
+        <img src="/icons/icon.svg" alt="" class="header-icon" aria-hidden="true">
+        <h1>TO<span class="accent">Easy</span>Ferry</h1>
+      </div>
+      <time class="header-time" id="current-time" aria-live="polite" aria-atomic="true"></time>
     </div>
-    <time class="header-time" id="current-time" aria-live="polite" aria-atomic="true"></time>
+    <button class="alert-banner" id="alert-banner" hidden aria-label="View alerts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span id="alert-banner-text"></span>
+    </button>
   </header>
   <main class="app-main" id="app-main">
 

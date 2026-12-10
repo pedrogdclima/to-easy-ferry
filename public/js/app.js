@@ -229,14 +229,29 @@
   }
 
   function updateAlertBadge(list) {
-    const badge = $('alerts-badge');
+    const badge  = $('alerts-badge');
+    const banner = $('alert-banner');
+    const bannerText = $('alert-banner-text');
     if (!badge) return;
-    if (!list.length) { badge.hidden = true; return; }
-    const lastSeen  = Number(localStorage.getItem('alerts-last-seen') ?? 0);
-    const hasUnseen = list.some(a => new Date(a.receivedAt).getTime() > lastSeen);
+    if (!list.length) {
+      badge.hidden = true;
+      if (banner) banner.hidden = true;
+      return;
+    }
+    const lastSeen   = Number(localStorage.getItem('alerts-last-seen') ?? 0);
+    const unseenList = list.filter(a => new Date(a.receivedAt).getTime() > lastSeen);
+    const hasUnseen  = unseenList.length > 0;
     badge.hidden      = false;
     badge.textContent = list.length > 9 ? '9+' : String(list.length);
     badge.classList.toggle('seen', !hasUnseen);
+    if (banner) {
+      banner.hidden = !hasUnseen;
+      if (hasUnseen && bannerText) {
+        bannerText.textContent = unseenList.length === 1
+          ? unseenList[0].title
+          : `${unseenList.length} new alerts`;
+      }
+    }
   }
 
   function renderAlerts(alerts) {
@@ -357,6 +372,7 @@
     window.addEventListener('offline', () => document.body.classList.add('is-offline'));
     if (!navigator.onLine) document.body.classList.add('is-offline');
 
+    $('alert-banner')?.addEventListener('click', () => switchTab('alerts'));
     document.getElementById('install-btn')?.addEventListener('click', handleInstall);
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
