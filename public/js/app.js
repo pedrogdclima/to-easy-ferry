@@ -389,6 +389,9 @@
     setInterval(tickNextCountdowns, 1000);
     setInterval(fetchAlerts, 60000);
     setInterval(tickScheduleCountdowns, 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') fetchAlerts();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);
